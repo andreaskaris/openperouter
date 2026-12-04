@@ -95,13 +95,17 @@ cp "${CONFIG_IMAGE}" "${LIBVIRT_WORKDIR}"
 print_step "Setting up infrastructure with the following interfaces"
 print_interfaces
 
+print_step "Determining bash flags"
+BASH_FLAGS=()
+[[ $- =~ x ]] && BASH_FLAGS=(-x)
+
 print_step "Creating external FRR"
-"${SCRIPTDIR}/frr/frr-up.sh"
+"${BASH}" "${BASH_FLAGS[@]}" "${SCRIPTDIR}/frr/frr-up.sh"
 
 print_step "Configuring VMs"
 MASTER_MEMORY="${MASTER_MEMORY}" MASTER_DISK="${MASTER_DISK}" MASTER_VCPU="${MASTER_VCPU}" \
   WORKER_MEMORY="${WORKER_MEMORY}" WORKER_DISK="${WORKER_DISK}" WORKER_VCPU="${WORKER_VCPU}" \
-    "${SCRIPTDIR}/vms/vms-up.sh"
+    "${BASH}" "${BASH_FLAGS[@]}" "${SCRIPTDIR}/vms/vms-up.sh"
 
 print_step "Configuring DNS"
 # TBD: In theory, the following should work instead of a static entry in /etc/hosts.
