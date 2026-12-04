@@ -90,19 +90,6 @@ storage:
         local: quadlets/frr-sockets.volume
 systemd:
   units:
-    # --- Quadlet services ---
-    - name: controllerpod.service
-      enabled: true
-    - name: controller.service
-      enabled: true
-    - name: routerpod.service
-      enabled: true
-    - name: frr.service
-      enabled: true
-    - name: reloader.service
-      enabled: true
-    - name: frr-sockets.service
-      enabled: true
     # --- Rawconfig systemd services ---
     - name: generate-config.service
       enabled: true
