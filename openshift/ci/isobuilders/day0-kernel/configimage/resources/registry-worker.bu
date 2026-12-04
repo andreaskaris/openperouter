@@ -64,7 +64,7 @@ systemd:
         Wants=network.target
 
         [Service]
-        ExecStartPre=mkdir -p /media/iso
+        ExecStartPre=/usr/bin/mkdir -p /run/media/iso
         ExecStart=/usr/local/bin/mountRegistry.sh
         Restart=on-failure
         RestartSec=10
