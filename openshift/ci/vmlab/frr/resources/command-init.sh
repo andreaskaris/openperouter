@@ -27,7 +27,7 @@ sysctl -w net.vrf.strict_mode=1
 sysctl -w net.ipv4.tcp_l3mdev_accept=1
 sysctl -w net.ipv4.udp_l3mdev_accept=1
 
-echo "Adding ${VRF_LOOPBACK_NAME} (IPv4: ${VRF_LOOPBACK_IPV4}, IPv6: ${VRF_LOOPBACK_IPV6}"
+echo "Adding ${VRF_LOOPBACK_NAME} (IPv4: ${VRF_LOOPBACK_IPV4}, IPv6: ${VRF_LOOPBACK_IPV6})"
 ip link add "${VRF_LOOPBACK_NAME}" type dummy
 ip link set "${VRF_LOOPBACK_NAME}" master "${VRF_NAME}"
 ip address add dev "${VRF_LOOPBACK_NAME}" "${VRF_LOOPBACK_IPV4}"

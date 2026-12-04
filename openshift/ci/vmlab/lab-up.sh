@@ -46,7 +46,7 @@ done
 (( WORKER_DISK >= MIN_DISK )) || print_fatal "WORKER_DISK must be at least ${MIN_DISK}"
 
 print_step "Verifying dependencies (binaries)"
-for COMMAND in podman sudo nft dnsmasq chronyd virsh qemu-img ip sysctl envsubst; do
+for COMMAND in podman sudo virsh qemu-img ip sysctl envsubst; do
     command -v "${COMMAND}" >/dev/null || print_fatal "Missing command: ${COMMAND}"
 done
 [[ -e /dev/kvm ]] || print_fatal 'KVM is required'

@@ -75,7 +75,7 @@ done
 
 # Create VMs
 # PCI buses 1/2/3 give the guests enp1s0/enp2s0/enp3s0.
-# enp2s0 MACs match srv6fullconfig/configimage/agent-config.yaml.
+# enp2s0 MACs match agent-config.yaml.
 export LIBVIRT_WORKDIR
 for i in "${!NAMES[@]}"; do
     NAME="${NAMES[${i}]}"

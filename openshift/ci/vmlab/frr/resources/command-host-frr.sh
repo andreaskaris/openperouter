@@ -14,13 +14,11 @@ cat > "${FRR_CONF_DIR}/frr.conf" <<EOF
 log file /etc/frr/frr.log debug
 !
 debug zebra events
-debug zebra vxlan
-debug bgp zebra
-debug zebra events
 debug zebra nht
 debug zebra kernel
 debug zebra rib
 debug zebra nexthop
+debug zebra vxlan
 debug bgp neighbor-events
 debug bgp updates
 debug bgp keepalives
