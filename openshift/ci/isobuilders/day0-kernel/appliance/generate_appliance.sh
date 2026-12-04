@@ -111,6 +111,9 @@ echo "==> Appliance ISO built: ${APPLIANCE_ISO}"
 
 print_step "Copying extra files to workdir"
 EXTRAS_DIR="${WORKDIR}/extras"
+# Remove any copy from a previous run so that re-runs do not nest
+# extras/extras/ or keep stale, already patched files around.
+rm -rf "${EXTRAS_DIR}"
 cp -a "${SCRIPTDIR}/../extras" "${EXTRAS_DIR}"
 
 print_step "Patch the ISO with OpenPERouter content and hack agent"
