@@ -178,6 +178,9 @@ BU_FILES+="    - path: /etc/containers/policy.json
         local: appliance-policy.json
 "
 
+# Add input here for BU_UNITS if needed.
+# BU_UNITS+="..."
+
 # --- Compile extras butane → ignition ---
 EXTRAS_IGN="${TMP_DIR}/extras.ign"
 if [[ -n "${BU_FILES}" || -n "${BU_UNITS}" ]]; then
