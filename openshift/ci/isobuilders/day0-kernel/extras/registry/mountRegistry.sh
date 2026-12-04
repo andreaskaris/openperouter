@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 BIGGEST_ROM=$(lsblk -dnbo NAME,SIZE,TYPE | awk '$3=="rom" {print $1, $2}' | sort -k2 -n | tail -n1 | awk '{print $1}')
 

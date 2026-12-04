@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # generate_machineconfigs.sh - Compile MachineConfig manifests from
 # butane sources (openperouter-master/worker, dns, registry).
 #

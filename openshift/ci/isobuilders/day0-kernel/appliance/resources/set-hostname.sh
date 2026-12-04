@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 cat <<EOF >/etc/motd
 The primary service is agent.service. To watch its status, run:

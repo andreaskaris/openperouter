@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # generate_config_image.sh - Build the agent config-image ISO (rawconfig mode).
 #
 # Compiles MachineConfig manifests from rawconfig butane sources, then runs

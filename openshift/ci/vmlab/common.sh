@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 print_usage() {
   echo "Usage: sudo ${0} <appliance.iso> <config-image.iso>" >&2

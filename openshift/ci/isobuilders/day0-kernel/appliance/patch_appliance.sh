@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # patch_appliance.sh - Patch an existing appliance ISO by embedding
 # OpenPERouter rawconfig quadlets, configs, registry mirrors, DNS overrides,
 # and the ignition hack agent into it.

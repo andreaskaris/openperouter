@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # generate_appliance.sh - Build an OpenShift appliance ISO and embed
 # OpenPERouter quadlets, configs, registry mirrors, DNS overrides,
 # and the ignition hack agent into it.

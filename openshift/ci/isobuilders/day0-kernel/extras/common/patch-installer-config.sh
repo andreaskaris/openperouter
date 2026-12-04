@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Patch assisted-service.env with settings required by openperouter.
 # Runs before assisted-service-pod.service.
 #
