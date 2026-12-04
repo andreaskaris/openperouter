@@ -62,6 +62,7 @@ for NETWORK in openpe-underlay openpe-management; do
         print_fatal "libvirt network already exists: ${NETWORK}"
     fi
 done
+NAMES=(master-0 master-1 master-2 worker-0 worker-1)
 for NAME in "${NAMES[@]}"; do
     if "${VIRSH[@]}" dominfo "openpe-${NAME}" >/dev/null 2>&1; then
         print_fatal "libvirt domain already exists: openpe-${NAME}"
