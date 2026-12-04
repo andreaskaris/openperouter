@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: sudo ./vmlab/lab-up.sh /path/to/appliance.iso /path/to/agentconfig.noarch.iso
+# Usage: ./vmlab/lab-up.sh /path/to/appliance.iso /path/to/agentconfig.noarch.iso
 
 set -euo pipefail
 

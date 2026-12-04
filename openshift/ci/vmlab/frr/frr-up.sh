@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Usage: ./frr/frr-up.sh
+#
+# Invoked by lab-up.sh. All configuration is done via optional environment
+# variables (defaults below).
 
 set -euo pipefail
 

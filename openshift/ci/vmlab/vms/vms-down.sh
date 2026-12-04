@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Usage: ./vms/vms-down.sh
+#
+# Invoked by lab-down.sh. Tears down the libvirt domains and networks
+# created by vms-up.sh.
 
 set -eu -o pipefail
 

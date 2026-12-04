@@ -2,8 +2,10 @@
 # generate_machineconfigs.sh - Compile MachineConfig manifests from
 # butane sources (openperouter-master/worker, dns, registry).
 #
-# Usage: generate_machineconfigs.sh <output_dir>
+# Usage: generate_machineconfigs.sh <extras_dir> <output_dir>
 #
+#   EXTRAS_DIR  Directory containing the extras files, used as the butane
+#               files-dir (required, must exist)
 #   OUTPUT_DIR  Directory where the MachineConfig YAML files are written
 #
 # Requires: butane

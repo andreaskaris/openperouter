@@ -7,7 +7,7 @@
 # lists and systemd units) and merges the resulting ignition with
 # appliance-specific extras (registry mirrors, DNS, SSH key).
 #
-# Usage: patch_appliance.sh <APPLIANCE_ISO> <OCP_DIR>
+# Usage: patch_appliance.sh <APPLIANCE_ISO> <OCP_DIR> <EXTRAS_DIR>
 #
 #   APPLIANCE_ISO         Path to the appliance ISO to patch
 #   OCP_DIR               OCP working directory containing cache/*/cluster-resources

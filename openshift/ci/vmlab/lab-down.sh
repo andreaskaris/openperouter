@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: sudo ./vmlab/lab-up.sh
+# Usage: ./vmlab/lab-down.sh
 
 set -euo pipefail
 

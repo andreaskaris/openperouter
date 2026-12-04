@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Usage: ./frr/frr-down.sh
+#
+# Invoked by lab-down.sh. Optional environment variables must match the
+# ones used at lab-up time (defaults below).
 
 set -euo pipefail
 

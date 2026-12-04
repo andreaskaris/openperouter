@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Usage: ./vms/vms-up.sh
+#
+# Invoked by lab-up.sh. Requires the MASTER_MEMORY, MASTER_DISK, MASTER_VCPU,
+# WORKER_MEMORY, WORKER_DISK and WORKER_VCPU environment variables to be set.
 
 set -eu -o pipefail
 
