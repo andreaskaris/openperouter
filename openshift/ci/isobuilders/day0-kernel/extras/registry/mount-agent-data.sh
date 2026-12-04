@@ -45,43 +45,16 @@ wait_for_iso_mount() {
     done
 }
 
-mount_registry_data_iso() {
-    # Mount the registry data directory if exists (>=4.21)
-    if [ -d "${REGISTRY_DATA_DIR}" ]; then
-        if [ ! -L "${MNT_DIR}" ]; then
-            rm -rf "${MNT_DIR}"
-            ln -s "${REGISTRY_DATA_DIR}" "${MNT_DIR}"
-        fi
-        return
-    fi
-
-    REGISTRY_DATA_ISO=/home/core/registry_data.iso
-    if [ ! -f "${REGISTRY_DATA_ISO}" ]; then
-        wait_for_iso_mount
-        cat ${DATA_FILES} > "${REGISTRY_DATA_ISO}"
-    fi
-
-    mount -o ro "${REGISTRY_DATA_ISO}" "${MNT_DIR}"
-}
-
 mkdir -p "${MNT_DIR}"
 
-if [ "true" = "true" ]; then
-    if [ "true" = "true" ]; then
-        wait_for_iso_mount
+wait_for_iso_mount
 
-        if ! dmsetup info "${DEV_NAME}" > /dev/null 2>&1; then
-            create_data_device
-        fi
+if ! dmsetup info "${DEV_NAME}" > /dev/null 2>&1; then
+    create_data_device
+fi
 
-        if ! mountpoint -q "${MNT_DIR}"; then
-            mount -o ro "/dev/mapper/${DEV_NAME}" "${MNT_DIR}"
-        fi
-    else
-        mount_registry_data_iso
-    fi
-else # Disk image mode
-    mount -o ro /dev/disk/by-partlabel/agentdata "${MNT_DIR}"
+if ! mountpoint -q "${MNT_DIR}"; then
+    mount -o ro "/dev/mapper/${DEV_NAME}" "${MNT_DIR}"
 fi
 
 verify_registry_data_readable
