@@ -50,8 +50,14 @@ generate_iptables_rules() {
   cat <<'EOF'
 [
   {"table": "filter", "chain": "FORWARD", "rule": "-s 192.168.110.0/24 -i opelabh-br -j ACCEPT"},
+  {"table": "filter", "chain": "FORWARD", "rule": "-s 192.168.123.0/24 -i opelabh-br -j ACCEPT"},
+  {"table": "filter", "chain": "FORWARD", "rule": "-s 10.10.20.1/32 -i opelabh-br -j ACCEPT"},
   {"table": "filter", "chain": "FORWARD", "rule": "-d 192.168.110.0/24 -o opelabh-br -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT"},
-  {"table": "nat", "chain": "POSTROUTING", "rule": "-s 192.168.110.0/24 -j MASQUERADE"}
+  {"table": "filter", "chain": "FORWARD", "rule": "-d 192.168.123.0/24 -o opelabh-br -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT"},
+  {"table": "filter", "chain": "FORWARD", "rule": "-d 10.10.20.1/32 -o opelabh-br -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT"},
+  {"table": "nat", "chain": "POSTROUTING", "rule": "-s 192.168.110.0/24 -j MASQUERADE"},
+  {"table": "nat", "chain": "POSTROUTING", "rule": "-s 192.168.123.0/24 -j MASQUERADE"},
+  {"table": "nat", "chain": "POSTROUTING", "rule": "-s 10.10.20.1/32 -j MASQUERADE"}
 ]
 EOF
 }

@@ -8,6 +8,7 @@ set -euo pipefail
 
 SCRIPTDIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RESOURCESDIR="${SCRIPTDIR}/resources/"
+CONTAINER_RUNTIME="podman" # Note: Only supported and tested runtime.
 
 # Optional environment variables
 VM_BRIDGE="${VM_BRIDGE:-opelabu-br}"
@@ -18,7 +19,7 @@ HOST_MAPPING="${HOST_MAPPING:-to-host}"
 HOST_BRIDGE_IP="${HOST_BRIDGE_IP:-192.168.123.1/24}"
 CONTAINER_NETWORK_IP="${CONTAINER_NETWORK_IP:-192.168.123.2/24}"
 FRR_IMAGE="${FRR_IMAGE:-quay.io/frrouting/frr:10.7.1}"
-DNSMASQ_IMAGE="${DNSMASQ_IMAGE:-docker.io/dockurr/dnsmasq:2.93}"
+DNSMASQ_IMAGE="${DNSMASQ_IMAGE:-localhost/dnsmasq:1.00}"
 CHRONY_IMAGE="${CHRONY_IMAGE:-docker.io/dockurr/chrony:4}"
 LOOPBACK_IPV4="${LOOPBACK_IPV4:-10.100.0.1/32}"
 LOOPBACK_IPV6="${LOOPBACK_IPV6:-fc00:0:20::1/128}"
@@ -38,6 +39,32 @@ BGP_PEERS_OPENSHIFT="${BGP_PEERS_OPENSHIFT:-fd00::2,fd00::3,fd00::4,fd00::5,fd00
 VRF_LOOPBACK_NAME="${VRF_LOOPBACK_NAME:-lored}"
 VRF_LOOPBACK_IPV4="${VRF_LOOPBACK_IPV4:-10.10.20.1/32}"
 VRF_LOOPBACK_IPV6="${VRF_LOOPBACK_IPV6:-fc00:10:20::1/128}"
+# DNS_IPV4 expects a comma separated list of DNS servers, IPv4 only. If empty, get_dns_ipv4 will
+# automatically determine DNS servers using nmcli.
+DNS_IPV4="${DNS_IPV4:-}"
+
+# Functions
+
+# get_dns_ipv4 lists all IPv4 DNS servers from NetworkManager's devices and returns them as
+# a comma separated list.
+get_dns_ipv4() {
+  if [ -n "${DNS_IPV4}" ]; then
+    echo "${DNS_IPV4}"
+    return
+  fi
+  { nmcli -t -g IP4.DNS dev show | tr '|' '\n' ; \
+    awk '$1 == "nameserver" {print $2}' /etc/resolv.conf ; } |
+    sed 's/ /\n/g' | \
+    grep -v '^$' | grep -v '^127' | grep -v ':' | sort -u |
+    tr '\n' ',' | sed 's/,$//' || true
+}
+
+DNS_IPV4="$(get_dns_ipv4)"
+if [ -z "${DNS_IPV4}" ]; then
+  echo "Could not determine list of DNS servers. Aborting."
+  exit 1
+fi
+echo "Using the following IPv4 DNS servers: ${DNS_IPV4}"
 
 # Settings for the init container
 INIT_CONTAINER_NAME="${PODNAME}-init"
@@ -73,10 +100,12 @@ FRR_CONTAINER_ADVERTISE_NETWORKS_IPV6="${LOOPBACK_IPV6},${VRF_LOOPBACK_IPV6}"
 
 # Settings for the dnsmasq container (external pod)
 DNSMASQ_CONTAINER_NAME="${PODNAME}-dnsmasq"
-DNSMASQ_CONTAINER_LISTEN_ADDRESS_IPV4="${LOOPBACK_IPV4%/*}"
+DNSMASQ_CONTAINER_LISTEN_ADDRESS_IPV4="${VRF_LOOPBACK_IPV4%/*}"
 DNSMASQ_CONTAINER_API_VIP="${API_VIP}"
 DNSMASQ_CONTAINER_INGRESS_VIP="${INGRESS_VIP}"
 DNSMASQ_CONTAINER_CLUSTER_DOMAIN="${CLUSTER_NAME}.${BASE_DOMAIN}"
+DNSMASQ_CONTAINER_DNS_IPV4="${DNS_IPV4}"
+DNSMASQ_CONTAINER_VRF_NAME="${VRF_NAME}"
 
 # Settings for the chrony container (external pod)
 CHRONY_CONTAINER_NAME="${PODNAME}-chrony"
@@ -90,9 +119,16 @@ HOST_CONTAINER_EXTERNAL_ASN="${ASN}"
 HOST_CONTAINER_EXTERNAL_BGP_PEER="${CONTAINER_NETWORK_IP%/*}"
 HOST_CONTAINER_ROUTER_ID="${HOST_BRIDGE_IP%/*}"
 
+# Determining bash flags for subscripts.
+BASH_FLAGS=()
+[[ $- =~ x ]] && BASH_FLAGS=(-x)
+
+# Build required local container images.
+"${BASH}" "${BASH_FLAGS[@]}" "${SCRIPTDIR}/dockerfiles/build-container-images.sh"
+
 # Podman networking setup
 # - Connect host to external pod
-podman network create \
+"${CONTAINER_RUNTIME}" network create \
   --disable-dns \
   --driver bridge \
   --ipam-driver none \
@@ -100,7 +136,7 @@ podman network create \
    "${HOST_BRIDGE}"
 
 # - Connect VMs to external pod
-podman network create \
+"${CONTAINER_RUNTIME}" network create \
   --disable-dns \
   --driver bridge \
   --ipam-driver none \
@@ -108,13 +144,13 @@ podman network create \
    "${VM_BRIDGE}"
 
 # Create external pod - routes via SRv6 to the OpenShift VMs, and via eBGP to the host network
-podman pod create \
+"${CONTAINER_RUNTIME}" pod create \
   --name "${PODNAME}" \
   --network podman:interface_name=eth0 \
   --network "${HOST_BRIDGE}:interface_name=${HOST_MAPPING}" \
   --network "${VM_BRIDGE}:interface_name=${VM_MAPPING}"
 
-podman create \
+"${CONTAINER_RUNTIME}" create \
   --pod "${PODNAME}" \
   --privileged \
   --name "${INIT_CONTAINER_NAME}" \
@@ -132,7 +168,7 @@ podman create \
   "${FRR_IMAGE}" \
   /command.sh
 
-podman create \
+"${CONTAINER_RUNTIME}" create \
   --pod "${PODNAME}" \
   --privileged \
   --name "${FRR_CONTAINER_NAME}" \
@@ -157,7 +193,7 @@ podman create \
   "${FRR_IMAGE}" \
   /command.sh
 
-podman create \
+"${CONTAINER_RUNTIME}" create \
   --pod "${PODNAME}" \
   --privileged \
   --name "${DNSMASQ_CONTAINER_NAME}" \
@@ -166,20 +202,22 @@ podman create \
   --env "API_VIP=${DNSMASQ_CONTAINER_API_VIP}" \
   --env "INGRESS_VIP=${DNSMASQ_CONTAINER_INGRESS_VIP}" \
   --env "CLUSTER_DOMAIN=${DNSMASQ_CONTAINER_CLUSTER_DOMAIN}" \
+  --env "DNS_IPV4=${DNSMASQ_CONTAINER_DNS_IPV4}" \
+  --env "VRF_NAME=${DNSMASQ_CONTAINER_VRF_NAME}" \
   --entrypoint '["/sbin/tini", "--"]' \
   "${DNSMASQ_IMAGE}" \
   /command.sh
 
-podman create \
+"${CONTAINER_RUNTIME}" create \
   --pod "${PODNAME}" \
   --privileged \
   --name "${CHRONY_CONTAINER_NAME}" \
   "${CHRONY_IMAGE}"
 
-podman pod start "${PODNAME}"
+"${CONTAINER_RUNTIME}" pod start "${PODNAME}"
 
 # Create host networked FRR container - exchanges routes via eBGP with the external FRR container
-podman create \
+"${CONTAINER_RUNTIME}" create \
   --privileged \
   --network host \
   --name "${HOST_CONTAINER_NAME}" \
@@ -194,4 +232,4 @@ podman create \
   "${FRR_IMAGE}" \
   /command.sh
 
-podman start "${HOST_CONTAINER_NAME}"
+"${CONTAINER_RUNTIME}" start "${HOST_CONTAINER_NAME}"

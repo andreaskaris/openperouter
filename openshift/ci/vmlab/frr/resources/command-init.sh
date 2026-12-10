@@ -22,10 +22,6 @@ ip link add "${VRF_NAME}" type vrf table "${VRF_TABLE}"
 ip link set dev "${VRF_NAME}" up
 ip link set dev "${HOST_IFACE}" master "${VRF_NAME}"
 sysctl -w net.vrf.strict_mode=1
-# Make TCP and UDP services listen across all VRFs (needed e.g. for DNSMASQ).
-# See https://docs.kernel.org/networking/vrf.html
-sysctl -w net.ipv4.tcp_l3mdev_accept=1
-sysctl -w net.ipv4.udp_l3mdev_accept=1
 
 echo "Adding ${VRF_LOOPBACK_NAME} (IPv4: ${VRF_LOOPBACK_IPV4}, IPv6: ${VRF_LOOPBACK_IPV6})"
 ip link add "${VRF_LOOPBACK_NAME}" type dummy
