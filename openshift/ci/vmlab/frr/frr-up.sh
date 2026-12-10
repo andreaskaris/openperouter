@@ -153,6 +153,7 @@ BASH_FLAGS=()
 "${CONTAINER_RUNTIME}" create \
   --pod "${PODNAME}" \
   --privileged \
+  --init-ctr always \
   --name "${INIT_CONTAINER_NAME}" \
   -v "${RESOURCESDIR}/command-init.sh:/command.sh" \
   --env "LOOPBACK_IPV4=${INIT_CONTAINER_LOOPBACK_IPV4}" \
