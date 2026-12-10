@@ -58,8 +58,8 @@ fi
 
 print_step "Setting optional parameters from environment"
 APPLIANCE_IMAGE="${APPLIANCE_IMAGE:-quay.io/edge-infrastructure/openshift-appliance:latest}"
-OCP_RELEASE_VERSION="${OCP_RELEASE_VERSION:-4.22}"
-OPENSHIFT_RELEASE_IMAGE="${OPENSHIFT_RELEASE_IMAGE:-quay.io/openshift-release-dev/ocp-release:4.22.3-x86_64}"
+OCP_RELEASE_VERSION="${OCP_RELEASE_VERSION:-5.0}"
+OPENSHIFT_RELEASE_IMAGE="${OPENSHIFT_RELEASE_IMAGE:-quay.io/openshift-release-dev/ocp-release:5.0.3-x86_64}"
 IMAGE_OPENPEROUTER_OPERATOR="${IMAGE_OPENPEROUTER_OPERATOR:-quay.io/redhat-user-workloads/telco-5g-tenant/openperouter-operator-5-0:latest}"
 
 print_step "Making sure applicance directory exists"
