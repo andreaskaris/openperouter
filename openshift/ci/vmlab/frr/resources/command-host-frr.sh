@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 
 set -euo pipefail
+set -x
 
 LOOPBACK="lo"
 FRR_CONF_DIR="/etc/frr/"

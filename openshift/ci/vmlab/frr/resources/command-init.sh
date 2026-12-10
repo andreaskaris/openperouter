@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 
 set -euo pipefail
+set -x
 
 echo "Assigning loopback IPs ${LOOPBACK_IPV4} and ${LOOPBACK_IPV6}"
 ip address add dev lo "${LOOPBACK_IPV4}"
