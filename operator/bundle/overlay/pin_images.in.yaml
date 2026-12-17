@@ -1,4 +1,4 @@
 # Do not modify the manager 'key' value: 'manager'
 - key: operator
   source: quay.io/openperouter/router:main
-  target: quay.io/redhat-user-workloads/telco-5g-tenant/openperouter-operator-5-0@sha256:bfddbde530e943394221db7eb6be8fdb9258a7bf5d707c51951c42e3e83deefe
+  target: quay.io/redhat-user-workloads/telco-5g-tenant/openperouter-operator-5-0@sha256:21e1f0923c368fcd96f64635636ca5127dfc6aeea216612c1dc64b36aeddc84e
