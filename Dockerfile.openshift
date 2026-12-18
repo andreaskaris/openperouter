@@ -16,6 +16,10 @@ RUN GOEXPERIMENT=strictfipsruntime CGO_ENABLED=1 GOOS=${TARGETOS:-linux} GOARCH=
   && \
   GOEXPERIMENT=strictfipsruntime CGO_ENABLED=1 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH} go build -v -mod=vendor -tags strictfipsruntime  -o nodemarker ./cmd/nodemarker \
   && \
+  GOEXPERIMENT=strictfipsruntime CGO_ENABLED=1 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH} go build -v -mod=vendor -tags strictfipsruntime  -o webhook ./cmd/webhook \
+  && \
+  GOEXPERIMENT=strictfipsruntime CGO_ENABLED=1 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH} go build -v -mod=vendor -tags strictfipsruntime  -o certcontroller ./cmd/certcontroller \
+  && \
   GOEXPERIMENT=strictfipsruntime CGO_ENABLED=1 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH} go build -v -mod=vendor -tags strictfipsruntime  -o hostbridge ./cmd/hostbridge \
   && \
   GOEXPERIMENT=strictfipsruntime CGO_ENABLED=1 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH} go build -v -mod=vendor -tags strictfipsruntime  -o operatorbinary ./operator
@@ -40,8 +44,10 @@ RUN groupadd --system --gid 92 frr && \
     usermod --append --groups frrvty frr
 
 # FRR is consumed from Fast Datapath (FDP) instead of a prebuilt FRR base image.
+# Clean the dnf caches within the same RUN step, otherwise they can easily grow larger than 2 GB.
 RUN dnf install -y \
-    bind-utils ethtool frr grout grout-frr iproute iputils tcpdump traceroute wget shadow-utils catatonit
+    bind-utils ethtool frr grout grout-frr iproute iputils tcpdump traceroute wget shadow-utils catatonit && \
+    dnf clean all
 
 RUN ln -s /usr/libexec/catatonit/catatonit /sbin/tini
 RUN chown -R frr:frr /etc/frr /var/run/frr
@@ -51,6 +57,8 @@ COPY --from=builder /go/openperouter/reloader .
 COPY --from=builder /go/openperouter/controller .
 COPY --from=builder /go/openperouter/hostbridge .
 COPY --from=builder /go/openperouter/nodemarker .
+COPY --from=builder /go/openperouter/webhook .
+COPY --from=builder /go/openperouter/certcontroller .
 COPY --from=builder /go/openperouter/operatorbinary ./operator
 COPY operator/bindata bindata
 
