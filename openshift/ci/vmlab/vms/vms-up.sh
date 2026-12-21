@@ -69,16 +69,23 @@ export VM_BRIDGE
 envsubst < "${SCRIPTDIR}/xml/underlay-net.xml" > "${LIBVIRT_WORKDIR}/underlay.xml"
 envsubst < "${SCRIPTDIR}/xml/management-net.xml" > "${LIBVIRT_WORKDIR}/management.xml"
 for NETWORK in underlay management; do
+    echo "Defining network ${NETWORK}"
     "${VIRSH[@]}" net-define "${LIBVIRT_WORKDIR}/${NETWORK}.xml"
+    echo "Starting network ${NETWORK}"
     "${VIRSH[@]}" net-start "openpe-${NETWORK}"
+
+    echo "Printing IP address info"
+    ip a
 done
 
 # Create VMs
 # PCI buses 1/2/3 give the guests enp1s0/enp2s0/enp3s0.
 # enp2s0 MACs match agent-config.yaml.
+echo "Creating VMs ${NAMES[@]}"
 export LIBVIRT_WORKDIR
 for i in "${!NAMES[@]}"; do
     NAME="${NAMES[${i}]}"
+    echo "Exporting values for VM ${NAME}"
     export VM_NAME="openpe-${NAME}"
     export NODE_NAME="${NAME}"
     export IDLE_MAC="${IDLE_MACS[${i}]}"
@@ -94,15 +101,21 @@ for i in "${!NAMES[@]}"; do
     fi
     export VM_DISK_IMAGE="${LIBVIRT_WORKDIR}/${NAME}.qcow2"
 
+    echo "Creating qemu image for VM ${NAME}"
     qemu-img create -f qcow2 "${VM_DISK_IMAGE}" "${VM_DISK}G"
     
+    echo "Defining network for VM ${NAME}"
     envsubst < "${SCRIPTDIR}/xml/pf-emulation-net.xml" > "${LIBVIRT_WORKDIR}/${NAME}-pf.xml"
     "${VIRSH[@]}" net-define "${LIBVIRT_WORKDIR}/${NAME}-pf.xml"
+    echo "Starting network for VM ${NAME}"
     "${VIRSH[@]}" net-start "pf-${NAME}"
 
+    echo "Defining domain for VM ${NAME}"
     envsubst < "${SCRIPTDIR}/xml/domain.xml" > "${LIBVIRT_WORKDIR}/${NAME}.xml"
     "${VIRSH[@]}" define "${LIBVIRT_WORKDIR}/${NAME}.xml"
+    echo "Starting domain for VM ${NAME}"
     "${VIRSH[@]}" start "openpe-${NAME}"
 
+    echo "Setting vlan_filtering to 1 for VM ${NAME}"
     ip link set "pf-${NAME}" type bridge vlan_filtering 1
 done
