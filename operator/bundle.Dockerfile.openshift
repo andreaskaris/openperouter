@@ -61,9 +61,9 @@ LABEL com.redhat.component="openperouter-operator" \
     io.k8s.description="openperouter-operator" \
     description="openperouter-operator" \
     distribution-scope="public" \
-    release="5.0" \
+    release="5.1" \
     url="https://github.com/openperouter/openperouter" \
-    cpe=cpe:/a:redhat:openshift:5.0::el9 \
+    cpe=cpe:/a:redhat:openshift:5.1::el9 \
     vendor="Red Hat, Inc."
 
 COPY --from=builder /manifests/ /manifests/

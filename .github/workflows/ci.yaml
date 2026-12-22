@@ -160,10 +160,13 @@ jobs:
         run: |
           make test
 
+      - name: E2etests module unit tests
+        run: make e2etests-unit
+
       - name: golangci-lint
         uses: golangci/golangci-lint-action@v9.3.0
         with:
-          version: v2.14.0
+          version: v2.15.0
 
       - name: Verify bundle manifests
         run: |
@@ -271,7 +274,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        deployment: [manifests, helm, operator, systemdmode, hostmode-boot, grout, helm-grout, operator-grout]
+        deployment: [manifests, helm, operator, systemdmode, systemdmode-grout, hostmode-boot, grout, helm-grout, operator-grout]
     steps:
       - name: Free Disk Space
         working-directory: ${{ github.workspace }}
@@ -340,10 +343,14 @@ jobs:
           trap 'kill "$BOOT_LOG_PID" 2>/dev/null || true; wait "$BOOT_LOG_PID" || true' EXIT
           MAKE_RULE="deploy"
           IMG_REPO="quay.io/openperouter"
-          if [ ${{ matrix.deployment }} = "helm" ]; then MAKE_RULE="deploy-helm"; fi
+          if [ ${{ matrix.deployment }} = "helm" ]; then
+            MAKE_RULE="deploy-helm"
+            export HELM_ARGS="--set openperouter.routerMACPrefix=02:00:00:00:00:00/32"
+          fi
           if [ ${{ matrix.deployment }} = "helm-grout" ]; then MAKE_RULE="grout-deploy-helm"; fi
           if [ ${{ matrix.deployment }} = "grout" ]; then MAKE_RULE="grout-deploy"; fi
           if [ ${{ matrix.deployment }} = "systemdmode" ]; then MAKE_RULE="deploy-hostmode"; fi
+          if [ ${{ matrix.deployment }} = "systemdmode-grout" ]; then MAKE_RULE="deploy-hostmode-grout"; fi
           if [ ${{ matrix.deployment }} = "hostmode-boot" ]; then MAKE_RULE="deploy-hostmode-boot"; fi
           if [ ${{ matrix.deployment }} = "operator" ]; then MAKE_RULE="deploy-operator-with-olm"; IMG_REPO="localhost:5000"; export USE_HTTP=--use-http; export TLS_VERIFY=false; export KUBECONFIG=bin/kubeconfig; fi
           if [ ${{ matrix.deployment }} = "operator-grout" ]; then MAKE_RULE="grout-deploy-operator-with-olm"; IMG_REPO="localhost:5000"; export USE_HTTP=--use-http; export TLS_VERIFY=false; export KUBECONFIG=bin/kubeconfig; fi
@@ -354,7 +361,7 @@ jobs:
             IMG_REPO="quay.io/openperouter" make load-on-kind; 
             kubectl apply -f operator/config/samples/openperouter.yaml; 
             sleep 5; 
-            kubectl -n openperouter-system wait --for=condition=Ready pods -l "component in (controller,router,nodemarker)" --timeout 300s; 
+            kubectl -n openperouter-system wait --for=condition=Ready pods -l "component in (controller,router,nodemarker,webhook)" --timeout 300s;
           fi
           if [ ${{ matrix.deployment }} = "operator-grout" ]; then
             IMG_TAG="main-grout" IMG_REPO="quay.io/openperouter" make load-on-kind;
@@ -369,7 +376,7 @@ jobs:
             datapath: grout
           EOF
             sleep 5;
-            kubectl -n openperouter-system wait --for=condition=Ready pods -l "component in (controller,router,nodemarker)" --timeout 300s;
+            kubectl -n openperouter-system wait --for=condition=Ready pods -l "component in (controller,router,nodemarker,webhook)" --timeout 300s;
           fi
 
       - name: Make sure that sysctl settings are set correctly
@@ -387,15 +394,22 @@ jobs:
         run: |
           if [ ${{ matrix.deployment }} = "systemdmode" ]; then
             export TEST_ARGS="--systemdmode"
-            export GINKGO_ARGS="--label-filter='!grout-only && !podmode-only' --skip='North/south traffic after FRR container restart' --skip='Alpha: Named netns' --skip='Beta: Named netns'"
+            export GINKGO_ARGS="--label-filter='!grout-only && !podmode-only && !operator-only' --skip='North/south traffic after FRR container restart' --skip='Alpha: Named netns' --skip='Beta: Named netns'"
             make e2etests
+          elif [ ${{ matrix.deployment }} = "systemdmode-grout" ]; then
+            make e2etests TEST_ARGS="--systemdmode --groutmode" GINKGO_ARGS="--label-filter='grout-support || grout-only'"
           elif [ ${{ matrix.deployment }} = "hostmode-boot" ]; then
             make e2etests-hostmode-boot
-          elif [ ${{ matrix.deployment }} = "helm-grout" ] || [ ${{ matrix.deployment }} = "grout" ] || [ ${{ matrix.deployment }} = "operator-grout" ]; then
+          elif [ ${{ matrix.deployment }} = "helm-grout" ] || [ ${{ matrix.deployment }} = "grout" ]; then
             make e2etests GINKGO_ARGS="--label-filter='grout-support || grout-only'" TEST_ARGS="--groutmode"
+          elif [ ${{ matrix.deployment }} = "operator-grout" ]; then
+            make e2etests GINKGO_ARGS="--label-filter='grout-support || grout-only || operator-only'" TEST_ARGS="--groutmode"
+          elif [ ${{ matrix.deployment }} = "helm" ]; then
+            make e2etests GINKGO_ARGS="--label-filter='!systemdmode && !grout-only && !operator-only'"
+          elif [ ${{ matrix.deployment }} = "operator" ]; then
+            make e2etests GINKGO_ARGS="--label-filter='!systemdmode && !grout-only && !router-mac'"
           else
-            export GINKGO_ARGS="--label-filter='!systemdmode && !grout-only'"
-            make e2etests
+            make e2etests GINKGO_ARGS="--label-filter='!systemdmode && !grout-only && !router-mac && !operator-only'"
           fi
 
       - name: Upload e2e test reports
@@ -465,7 +479,7 @@ jobs:
       - name: Install QEMU and dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y qemu-system-x86 qemu-utils genisoimage sshpass
+          sudo apt-get install -y qemu-system-x86 qemu-utils genisoimage openssh-client
 
       - name: Verify KVM support
         run: |
@@ -489,6 +503,7 @@ jobs:
       - name: Deploy the QEMU cluster
         run: |
           make qemu-deploy IMG_TAG=main-grout
+          bin/kubectl --kubeconfig bin/kubeconfig get nodes -o wide
 
       - name: Run QEMU e2e tests
         run: |
@@ -500,7 +515,9 @@ jobs:
         with:
           retention-days: 5
           name: qemu-e2e-logs
-          path: /tmp/kind_logs/
+          path: |
+            /tmp/kind_logs/
+            clab/qemu/vm/serial-*.log
 
       - name: Cleanup
         if: always()

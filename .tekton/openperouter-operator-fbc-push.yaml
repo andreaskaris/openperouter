@@ -15,10 +15,10 @@ metadata:
       ".konflux/**".pathChanged()
   creationTimestamp:
   labels:
-    appstudio.openshift.io/application: openperouter-operator-fbc-5-0
-    appstudio.openshift.io/component: openperouter-operator-fbc-5-0
+    appstudio.openshift.io/application: openperouter-operator-fbc-5-1
+    appstudio.openshift.io/component: openperouter-operator-fbc-5-1
     pipelines.appstudio.openshift.io/type: build
-  name: openperouter-operator-fbc-5-0-on-push
+  name: openperouter-operator-fbc-5-1-on-push
   namespace: telco-5g-tenant
 spec:
   params:
@@ -27,7 +27,7 @@ spec:
   - name: revision
     value: '{{revision}}'
   - name: output-image
-    value: quay.io/redhat-user-workloads/telco-5g-tenant/openperouter-operator-fbc-5-0:{{revision}}
+    value: quay.io/redhat-user-workloads/telco-5g-tenant/openperouter-operator-fbc-5-1:{{revision}}
   - name: build-platforms
     value:
     - linux/x86_64
@@ -498,7 +498,7 @@ spec:
         - name: name
           value: sast-crypto-scan-oci-ta
         - name: bundle
-          value: quay.io/konflux-ci/tekton-catalog/task-sast-crypto-scan-oci-ta:0.4.1@sha256:03bc79b33d5a80713d9edeb5890fdca3242792e260c63cbc7a905779fd076b9b
+          value: quay.io/konflux-ci/tekton-catalog/task-sast-crypto-scan-oci-ta:0.4.0@sha256:1cfbc5ec3a1a7f0c29a7d233bb09fcd6b1ab4f115fc1e53e0d8f0fadcc9a72b2
       params:
       - name: image-digest
         value: $(tasks.build-image-index.results.IMAGE_DIGEST)
@@ -519,7 +519,7 @@ spec:
     - name: netrc
       optional: true
   taskRunTemplate:
-    serviceAccountName: build-pipeline-openperouter-operator-fbc-5-0
+    serviceAccountName: build-pipeline-openperouter-operator-fbc-5-1
   workspaces:
   - name: git-auth
     secret:
