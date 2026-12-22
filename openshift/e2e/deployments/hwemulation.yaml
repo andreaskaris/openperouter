@@ -1,0 +1,17 @@
+apiVersion: network.openperouter.io/v1alpha1
+kind: OpenPERouter
+metadata:
+  name: openperouter
+spec:
+  logLevel: debug
+  datapath: grout
+  nodeSelector:
+    node-role.kubernetes.io/worker: ""
+  grout:
+    resources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
+        hugepages-1Gi: 2Gi
+      limits:
+        hugepages-1Gi: 2Gi
