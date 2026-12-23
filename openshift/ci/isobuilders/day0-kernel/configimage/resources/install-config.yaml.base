@@ -21,7 +21,7 @@ networking:
   - cidr: fd01::/48
     hostPrefix: 64
   machineNetwork:
-  - cidr: 192.168.110.0/24
+  - cidr: 198.51.100.0/24
   - cidr: fd00:110::/64
   serviceNetwork:
   - 172.30.0.0/16
@@ -30,9 +30,9 @@ networking:
 platform:
   baremetal:
     apiVIPs:
-    - 192.168.110.10
+    - 198.51.100.10
     - fd00:110::10
     ingressVIPs:
-    - 192.168.110.11
+    - 198.51.100.11
     - fd00:110::11
 pullSecret: XXX

@@ -5,7 +5,7 @@ set -x
 LOG_FILE="/tmp/ignition-hack.log"
 LOCAL_IGN_DIR="/opt/install-dir"
 CONVERTER_IMAGE="quay.io/mavazque/ign-converter:latest"
-VIP=192.168.110.10
+VIP=198.51.100.10
 
 log() {
     echo "$(date '+%Y-%m-%d %H:%M:%S') - ${1}" | tee -a "${LOG_FILE}"
@@ -121,7 +121,7 @@ fi
 MASTER_IGN_FILE="/tmp/master-mcs-server.ign"
 
 # Wait for both the local ignition file and the bootstrap MCS ignition
-# concurrently.  The bootstrap MCS (192.168.110.2:22623) is available during
+# concurrently.  The bootstrap MCS (198.51.100.2:22623) is available during
 # the disk-write phase and must be fetched NOW — it disappears when master-0
 # reboots, which happens around the same time workers see "Rebooting node".
 log "Waiting for local ignition file and bootstrap MCS ignition..."
@@ -133,7 +133,7 @@ while true; do
         [ -n "${LOCAL_IGN_FILE}" ] && log "Found local ignition file: ${LOCAL_IGN_FILE}"
     fi
     if [ "${MASTER_IGN_READY}" -eq 0 ]; then
-        if curl -k -s --connect-timeout 2 --max-time 10 -o "${MASTER_IGN_FILE}" "https://192.168.110.2:22623/config/master" 2>/dev/null && \
+        if curl -k -s --connect-timeout 2 --max-time 10 -o "${MASTER_IGN_FILE}" "https://198.51.100.2:22623/config/master" 2>/dev/null && \
            [ -s "${MASTER_IGN_FILE}" ] && jq -e '.ignition.version' "${MASTER_IGN_FILE}" >/dev/null 2>&1; then
             log "Got master ignition from bootstrap MCS ($(wc -c < "${MASTER_IGN_FILE}") bytes)"
             MASTER_IGN_READY=1

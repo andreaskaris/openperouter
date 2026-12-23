@@ -4,7 +4,7 @@ metadata:
   namespace: cluster0
 additionalNTPSources:
 - 10.100.0.1
-rendezvousIP: 192.168.110.2
+rendezvousIP: 198.51.100.2
 hosts:
 - hostname: master-0
   role: master
@@ -23,7 +23,7 @@ hosts:
         enabled: true
         auto-dns: false
         address:
-        - ip: 192.168.110.2
+        - ip: 198.51.100.2
           prefix-length: 24
         dhcp: false
       ipv6:
@@ -97,7 +97,7 @@ hosts:
     routes:
       config:
       - destination: 0.0.0.0/0
-        next-hop-address: 192.168.110.1
+        next-hop-address: 198.51.100.1
         next-hop-interface: br0
         table-id: 254
       - destination: ::/0
@@ -121,7 +121,7 @@ hosts:
         enabled: true
         auto-dns: false
         address:
-        - ip: 192.168.110.3
+        - ip: 198.51.100.3
           prefix-length: 24
         dhcp: false
       ipv6:
@@ -195,7 +195,7 @@ hosts:
     routes:
       config:
       - destination: 0.0.0.0/0
-        next-hop-address: 192.168.110.1
+        next-hop-address: 198.51.100.1
         next-hop-interface: br0
         table-id: 254
       - destination: ::/0
@@ -219,7 +219,7 @@ hosts:
         enabled: true
         auto-dns: false
         address:
-        - ip: 192.168.110.4
+        - ip: 198.51.100.4
           prefix-length: 24
         dhcp: false
       ipv6:
@@ -293,7 +293,7 @@ hosts:
     routes:
       config:
       - destination: 0.0.0.0/0
-        next-hop-address: 192.168.110.1
+        next-hop-address: 198.51.100.1
         next-hop-interface: br0
         table-id: 254
       - destination: ::/0
@@ -317,7 +317,7 @@ hosts:
         enabled: true
         auto-dns: false
         address:
-        - ip: 192.168.110.5
+        - ip: 198.51.100.5
           prefix-length: 24
         dhcp: false
       ipv6:
@@ -391,7 +391,7 @@ hosts:
     routes:
       config:
       - destination: 0.0.0.0/0
-        next-hop-address: 192.168.110.1
+        next-hop-address: 198.51.100.1
         next-hop-interface: br0
         table-id: 254
       - destination: ::/0
@@ -415,7 +415,7 @@ hosts:
         enabled: true
         auto-dns: false
         address:
-        - ip: 192.168.110.6
+        - ip: 198.51.100.6
           prefix-length: 24
         dhcp: false
       ipv6:
@@ -489,7 +489,7 @@ hosts:
     routes:
       config:
       - destination: 0.0.0.0/0
-        next-hop-address: 192.168.110.1
+        next-hop-address: 198.51.100.1
         next-hop-interface: br0
         table-id: 254
       - destination: ::/0
