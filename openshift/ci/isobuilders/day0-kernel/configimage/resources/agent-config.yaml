@@ -84,7 +84,7 @@ hosts:
       ipv4:
         enabled: true
         address:
-        - ip: 192.168.150.20
+        - ip: 203.0.113.20
           prefix-length: 24
         dhcp: false
       ipv6:
@@ -182,7 +182,7 @@ hosts:
       ipv4:
         enabled: true
         address:
-        - ip: 192.168.150.21
+        - ip: 203.0.113.21
           prefix-length: 24
         dhcp: false
       ipv6:
@@ -280,7 +280,7 @@ hosts:
       ipv4:
         enabled: true
         address:
-        - ip: 192.168.150.22
+        - ip: 203.0.113.22
           prefix-length: 24
         dhcp: false
       ipv6:
@@ -378,7 +378,7 @@ hosts:
       ipv4:
         enabled: true
         address:
-        - ip: 192.168.150.23
+        - ip: 203.0.113.23
           prefix-length: 24
         dhcp: false
       ipv6:
@@ -476,7 +476,7 @@ hosts:
       ipv4:
         enabled: true
         address:
-        - ip: 192.168.150.24
+        - ip: 203.0.113.24
           prefix-length: 24
         dhcp: false
       ipv6:

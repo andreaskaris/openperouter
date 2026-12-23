@@ -76,7 +76,7 @@ done
 And on the nodes themselves:
 
 ```
-ssh core@192.168.150.20 # for master-0
+ssh core@203.0.113.20 # for master-0
 sudo -i
 for cmd in "show isis neighbor" "show bgp summary" "show bgp ipv4 vpn" "show segment-routing srv6 locator"; do
   podman exec -it frr vtysh -c "$cmd"
