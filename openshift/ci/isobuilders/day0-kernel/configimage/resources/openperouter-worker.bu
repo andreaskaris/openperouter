@@ -57,6 +57,12 @@ storage:
       overwrite: true
       contents:
         local: common/patch-installer-config.sh
+    # --- API VIP ARP entry clearer script ---
+    - path: /usr/local/bin/clear-vip-arp.sh
+      mode: 0755
+      overwrite: true
+      contents:
+        local: common/clear-vip-arp.sh
     # --- Quadlet files ---
     - path: /etc/containers/systemd/controllerpod.pod
       mode: 0644
@@ -133,3 +139,21 @@ systemd:
 
         [Install]
         WantedBy=assisted-service-pod.service
+    # --- API VIP ARP entry clearer service ---
+    - name: clear-vip-arp.service
+      enabled: true
+      contents: |
+        [Unit]
+        Description=Clear stuck API VIP ARP entry
+        After=network-online.target
+        Wants=network-online.target
+
+        [Service]
+        Type=simple
+        ExecStart=/usr/local/bin/clear-vip-arp.sh
+        Restart=always
+        RestartSec=5
+        SyslogIdentifier=clear-vip-arp
+
+        [Install]
+        WantedBy=multi-user.target
