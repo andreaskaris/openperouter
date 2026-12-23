@@ -85,7 +85,7 @@ fi
 MASTER_IGN_FILE="/tmp/master-mcs-server.ign"
 
 # Wait for both the local ignition file and the bootstrap MCS ignition
-# concurrently.  The bootstrap MCS (192.168.110.2:22623) is available during
+# concurrently.  The bootstrap MCS (198.51.100.2:22623) is available during
 # the disk-write phase and must be fetched NOW — it disappears when master-0
 # reboots, which happens around the same time workers see "Rebooting node".
 log "Waiting for local ignition file and bootstrap MCS ignition..."
@@ -97,7 +97,7 @@ while true; do
         [ -n "${LOCAL_IGN_FILE}" ] && log "Found local ignition file: ${LOCAL_IGN_FILE}"
     fi
     if [ "${MASTER_IGN_READY}" -eq 0 ]; then
-        if curl -k -s --connect-timeout 2 --max-time 10 -o "${MASTER_IGN_FILE}" "https://192.168.110.2:22623/config/master" 2>/dev/null && \
+        if curl -k -s --connect-timeout 2 --max-time 10 -o "${MASTER_IGN_FILE}" "https://198.51.100.2:22623/config/master" 2>/dev/null && \
            [ -s "${MASTER_IGN_FILE}" ] && jq -e '.ignition.version' "${MASTER_IGN_FILE}" >/dev/null 2>&1; then
             log "Got master ignition from bootstrap MCS ($(wc -c < "${MASTER_IGN_FILE}") bytes)"
             MASTER_IGN_READY=1
@@ -142,9 +142,9 @@ else
     # Workers: wait for the production MCS at the API VIP, fetch the worker
     # ignition, then inject the hostname from the local agent ignition.
     MCS_IGN_FILE="/tmp/worker-mcs.ign"
-    log "Waiting for production MCS worker ignition at https://192.168.110.10:22623/config/worker..."
+    log "Waiting for production MCS worker ignition at https://198.51.100.10:22623/config/worker..."
     while true; do
-        IP=192.168.110.10
+        IP=198.51.100.10
         # The neighbor entry can become stuck (note, not STALE, the entry actually remains REACHABLE but with the
         # wrong MAC address mapping) through the following mechanism: The API VIP pivots to another master, and
         # keepalived's GARP never makes it to the workers via the EVPN tunnels (the question is still, why?).

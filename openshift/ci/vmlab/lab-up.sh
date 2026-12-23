@@ -115,7 +115,7 @@ print_step "Configuring DNS"
 # servers=10.100.0.1
 # EOF
 # systemctl restart NetworkManager
-DNS_LINE="192.168.110.10 api.sno-lab.example.com"
+DNS_LINE="198.51.100.10 api.sno-lab.example.com"
 if ! grep -q "${DNS_LINE}" /etc/hosts; then
   echo "${DNS_LINE}" >> /etc/hosts
 fi

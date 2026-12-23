@@ -23,7 +23,7 @@ print_step "Tearing down podman components"
 "${BASH}" "${BASH_FLAGS[@]}" "${SCRIPTDIR}/frr/frr-down.sh"
 
 print_step "Removing DNS"
-DNS_LINE="192.168.110.10 api.sno-lab.example.com"
+DNS_LINE="198.51.100.10 api.sno-lab.example.com"
 sed -i "/${DNS_LINE}/d" /etc/hosts
 
 print_step "Disabling iptables rules from the virtual cluster to reach the outside world"

@@ -49,7 +49,7 @@ l2vnis:
         name: red
     vxlanport: 4789
     gatewayIPs:
-      - "192.168.110.1/24"
+      - "198.51.100.1/24"
       - "fd00:110::1/64"
     hostMaster:
       type: LinuxBridge
