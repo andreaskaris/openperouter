@@ -71,17 +71,33 @@ envsubst < "${SCRIPTDIR}/xml/management-net.xml" > "${LIBVIRT_WORKDIR}/managemen
 for NETWORK in underlay management; do
     echo "Defining network ${NETWORK}"
     "${VIRSH[@]}" net-define "${LIBVIRT_WORKDIR}/${NETWORK}.xml"
-    echo "Starting network ${NETWORK}"
-    "${VIRSH[@]}" net-start "openpe-${NETWORK}"
 
-    echo "Printing IP address info"
-    ip a
+    echo "Starting network ${NETWORK}"
+    i=1
+    while ! "${VIRSH[@]}" net-start "openpe-${NETWORK}"; do
+      echo "Starting network ${NETWORK} failed, attempt ${i}"
+
+      echo "Printing IP address info for diagnostics"
+      ip a
+      ip r
+
+      echo "Printing content of ${LIBVIRT_WORKDIR}/${NETWORK}.xml for diagnostics"
+      cat "${LIBVIRT_WORKDIR}/${NETWORK}.xml"
+
+      if [[ $i -gt 9 ]]; then
+        echo "Failed after 10 attempts, exiting."
+        exit 1
+      fi
+
+      i=$((i+1))
+      sleep 2
+    done
 done
 
 # Create VMs
 # PCI buses 1/2/3 give the guests enp1s0/enp2s0/enp3s0.
 # enp2s0 MACs match agent-config.yaml.
-echo "Creating VMs ${NAMES[@]}"
+echo "Creating VMs" "${NAMES[@]}"
 export LIBVIRT_WORKDIR
 for i in "${!NAMES[@]}"; do
     NAME="${NAMES[${i}]}"
