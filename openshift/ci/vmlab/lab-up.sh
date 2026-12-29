@@ -26,10 +26,12 @@ HOST_BRIDGE="opelabh-br"
 
 print_step "Defining configurable variables"
 MIN_DISK="100"
-MASTER_MEMORY="${MASTER_MEMORY:-16384}"
+MIN_MASTER_MEMORY="20480"
+MIN_WORKER_MEMORY="8192"
+MASTER_MEMORY="${MASTER_MEMORY:-${MIN_MASTER_MEMORY}}"
 MASTER_DISK="${MASTER_DISK:-${MIN_DISK}}"
 MASTER_VCPU="${MASTER_VCPU:-8}"
-WORKER_MEMORY="${WORKER_MEMORY:-8192}"
+WORKER_MEMORY="${WORKER_MEMORY:-${MIN_WORKER_MEMORY}}"
 WORKER_DISK="${WORKER_DISK:-${MIN_DISK}}"
 WORKER_VCPU="${WORKER_VCPU:-4}"
 
@@ -44,6 +46,8 @@ for VALUE in \
 done
 (( MASTER_DISK >= MIN_DISK )) || print_fatal "MASTER_DISK must be at least ${MIN_DISK}"
 (( WORKER_DISK >= MIN_DISK )) || print_fatal "WORKER_DISK must be at least ${MIN_DISK}"
+(( MASTER_MEMORY >= MIN_MASTER_MEMORY )) || print_fatal "MASTER_MEMORY must be at least ${MIN_MASTER_MEMORY}"
+(( WORKER_MEMORY >= MIN_WORKER_MEMORY )) || print_fatal "WORKER_MEMORY must be at least ${MIN_WORKER_MEMORY}"
 
 print_step "Verifying dependencies (binaries)"
 for COMMAND in podman sudo virsh qemu-img ip sysctl envsubst jq iptables iptables-save; do

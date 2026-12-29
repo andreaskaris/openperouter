@@ -50,8 +50,9 @@ Deploy the virtual environment:
 ```
 
 > Note: VM sizing can be adjusted via the `MASTER_MEMORY`, `MASTER_DISK`, `MASTER_VCPU`, `WORKER_MEMORY`,
-> `WORKER_DISK` and `WORKER_VCPU` environment variables (defaults: 16384 MB / 100 GB / 8 vCPUs for the masters,
-> 8192 MB / 100 GB / 4 vCPUs for the workers; disks must be at least 100 GB).
+> `WORKER_DISK` and `WORKER_VCPU` environment variables (defaults: 20480 MB / 100 GB / 8 vCPUs for the masters,
+> 8192 MB / 100 GB / 4 vCPUs for the workers; disks must be at least 100 GB, memory at least 20480 MB for
+> the masters and 8192 MB for the workers).
 
 Monitoring / verification:
 ==============================
