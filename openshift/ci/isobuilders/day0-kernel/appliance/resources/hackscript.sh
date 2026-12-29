@@ -66,7 +66,29 @@ resize_root_for_growfs() {
     sgdisk -p "${DISK}" 2>&1 | tee -a "${LOG_FILE}"
 }
 
+monitor_var_usage() {
+    # The live environment's writable overlay is limited, and bootkube pulls
+    # several GB of payload images into /var/lib/containers. When a later
+    # bootkube or podman step fails, the log must show whether /var had filled
+    # up ("no space left on device"). Warning only, nothing is freed here.
+    # Note: we can set +x here because we run monitor_var_usage inside a subshell.
+    set +x
+    local INTERVAL=30
+    local THRESHOLD=95
+    while true; do
+        local USAGE
+        USAGE=$(df /var | awk 'NR==2 {gsub(/%/, ""); print $5}')
+        if [ -n "${USAGE}" ] && [ "${USAGE}" -gt "${THRESHOLD}" ]; then
+        log "WARNING: /var usage above threshold (${THRESHOLD}%): $(df -h /var | tail -1)"
+        fi
+        sleep "${INTERVAL}"
+    done
+}
+
 log "Starting ignition hack script"
+
+log "Starting /var usage monitor in background"
+monitor_var_usage &
 
 # Mask reboot.target immediately so neither the agent nor the OS can reboot
 # the node before we have finished writing config.ign to the boot partition.
