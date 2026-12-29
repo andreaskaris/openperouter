@@ -93,7 +93,7 @@ hosts:
       config:
         server:
         - 10.10.20.1
-        - fc00:10:20::1
+#        - fc00:10:20::1
     routes:
       config:
       - destination: 0.0.0.0/0
@@ -191,7 +191,7 @@ hosts:
       config:
         server:
         - 10.10.20.1
-        - fc00:10:20::1
+#        - fc00:10:20::1
     routes:
       config:
       - destination: 0.0.0.0/0
@@ -289,7 +289,7 @@ hosts:
       config:
         server:
         - 10.10.20.1
-        - fc00:10:20::1
+#        - fc00:10:20::1
     routes:
       config:
       - destination: 0.0.0.0/0
@@ -387,7 +387,7 @@ hosts:
       config:
         server:
         - 10.10.20.1
-        - fc00:10:20::1
+#        - fc00:10:20::1
     routes:
       config:
       - destination: 0.0.0.0/0
@@ -485,7 +485,7 @@ hosts:
       config:
         server:
         - 10.10.20.1
-        - fc00:10:20::1
+#        - fc00:10:20::1
     routes:
       config:
       - destination: 0.0.0.0/0
