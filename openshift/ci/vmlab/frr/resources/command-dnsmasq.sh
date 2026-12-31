@@ -29,6 +29,7 @@ cat "${DNS_CONF}"
 ip vrf exec "${VRF_NAME}" dnsmasq -d \
   --conf-file="${DNS_CONF}" \
   --no-dhcp-interface="lo" \
+  --bind-interfaces \
   --listen-address="${LISTEN_ADDRESS_IPV4}" \
   --no-resolv \
   --no-hosts
