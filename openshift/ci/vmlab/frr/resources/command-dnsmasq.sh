@@ -18,6 +18,7 @@ cat <<DNSEOF > "${DNS_CONF}"
 address=/api.${CLUSTER_DOMAIN}/${API_VIP}
 address=/api-int.${CLUSTER_DOMAIN}/${API_VIP}
 address=/.apps.${CLUSTER_DOMAIN}/${INGRESS_VIP}
+local=/${CLUSTER_DOMAIN}/
 
 ${DNS_LIST_IPV4}
 DNSEOF
